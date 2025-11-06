@@ -19,25 +19,30 @@ int Rudder;
 int Aux1;
 int Aux2;
 
-// Button state tracking
+// Button and Toggle Switch state tracking
 // Button connections:
 //   YOKE BUTTONS (mounted on yoke handles):
-//   Button 0 -> Pin 2  (NC) - Left thumb button (top of yoke)
-//   Button 1 -> Pin 3  (NO) - Left index button (back of yoke)
-//   Button 2 -> Pin 4  (NC) - Right thumb button (top of yoke)
-//   Button 3 -> Pin 5  (NO) - Right index button (back of yoke)
+//   Button 0  -> Pin 2  (NC) - Left thumb button (top of yoke)
+//   Button 1  -> Pin 3  (NO) - Left index button (back of yoke)
+//   Button 2  -> Pin 4  (NC) - Right thumb button (top of yoke)
+//   Button 3  -> Pin 5  (NO) - Right index button (back of yoke)
 //   
-//   CONTROL BOX BUTTONS (in throttle quadrant box):
-//   Button 4 -> Pin 6  (NO) - Control box button 1
-//   Button 5 -> Pin 7  (NO) - Control box button 2
-//   Button 6 -> Pin 10 (NO) - Control box button 3
-//   Button 7 -> Pin 16 (NO) - Control box button 4
+//   CONTROL BOX BUTTONS (momentary pushbuttons):
+//   Button 4  -> Pin 6  (NO) - Control box button 1
+//   Button 5  -> Pin 7  (NO) - Control box button 2
+//   Button 6  -> Pin 10 (NO) - Control box button 3
+//   Button 7  -> Pin 16 (NO) - Control box button 4
 //
-// Wiring: Connect one side of each button to the pin, other side to GND
+//   CONTROL BOX TOGGLE SWITCHES (on/off switches):
+//   Button 8  -> Pin 14 (NO) - Toggle switch 1 (MISO)
+//   Button 9  -> Pin 15 (NO) - Toggle switch 2 (SCK)
+//   Button 10 -> Pin A6 (NO) - Toggle switch 3 (D4)
+//
+// Wiring: Connect one side of each button/switch to the pin, other side to GND
 // Note: Pins 8/9 are NOT used (shared with A8/A9 for potentiometers)
-const int NUM_BUTTONS = 8;
-const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 10, 16};
-const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false}; // true = NC, false = NO
+const int NUM_BUTTONS = 11;
+const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 10, 16, 14, 15, A6};
+const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false, false, false, false}; // true = NC, false = NO
 int lastButtonState[NUM_BUTTONS] = {0};
 
 // Function to read and update a button state

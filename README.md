@@ -26,14 +26,25 @@ Located on the yoke handles:
 - **Button 2** (Pin 4): Right thumb button - Top of yoke handle (NC)
 - **Button 3** (Pin 5): Right index button - Back of yoke handle (NO)
 
-#### **Control Box (Buttons 4-7 + Throttle Quadrant)**
+#### **Control Box (Buttons 4-10 + Throttle Quadrant)**
 
 Located in a control box to the right of the yoke:
+
+**Momentary Pushbuttons:**
 
 - **Button 4** (Pin 6): Control box button 1 (NO)
 - **Button 5** (Pin 7): Control box button 2 (NO)
 - **Button 6** (Pin 10): Control box button 3 (NO)
 - **Button 7** (Pin 16): Control box button 4 (NO)
+
+**Toggle Switches:**
+
+- **Button 8** (Pin 14): Toggle switch 1 (NO)
+- **Button 9** (Pin 15): Toggle switch 2 (NO)
+- **Button 10** (Pin A6): Toggle switch 3 (NO)
+
+**Analog Controls:**
+
 - **Throttle** (Pin A2): Engine power lever
 - **Aux1** (Pin A9): Mixture or Propeller Pitch
 - **Aux2** (Pin A3): Elevator Trim Wheel
@@ -62,20 +73,23 @@ Located in a control box to the right of the yoke:
 | A9  | RxAxis   | Mixture/Prop     | 158 → 456 | ~30°              |
 | A3  | RyAxis   | Elevator Trim    | 158 → 456 | ~30°              |
 
-### Digital Inputs (Buttons)
+### Digital Inputs (Buttons & Switches)
 
-| Button | Pin | Location           | Type | Wiring    |
-| ------ | --- | ------------------ | ---- | --------- |
-| 0      | 2   | Yoke - Left Thumb  | NC   | Pin → GND |
-| 1      | 3   | Yoke - Left Index  | NO   | Pin → GND |
-| 2      | 4   | Yoke - Right Thumb | NC   | Pin → GND |
-| 3      | 5   | Yoke - Right Index | NO   | Pin → GND |
-| 4      | 6   | Control Box 1      | NO   | Pin → GND |
-| 5      | 7   | Control Box 2      | NO   | Pin → GND |
-| 6      | 10  | Control Box 3      | NO   | Pin → GND |
-| 7      | 16  | Control Box 4      | NO   | Pin → GND |
+| Button | Pin | Location             | Type | Wiring    |
+| ------ | --- | -------------------- | ---- | --------- |
+| 0      | 2   | Yoke - Left Thumb    | NC   | Pin → GND |
+| 1      | 3   | Yoke - Left Index    | NO   | Pin → GND |
+| 2      | 4   | Yoke - Right Thumb   | NC   | Pin → GND |
+| 3      | 5   | Yoke - Right Index   | NO   | Pin → GND |
+| 4      | 6   | Control Box Button 1 | NO   | Pin → GND |
+| 5      | 7   | Control Box Button 2 | NO   | Pin → GND |
+| 6      | 10  | Control Box Button 3 | NO   | Pin → GND |
+| 7      | 16  | Control Box Button 4 | NO   | Pin → GND |
+| 8      | 14  | Control Box Toggle 1 | NO   | Pin → GND |
+| 9      | 15  | Control Box Toggle 2 | NO   | Pin → GND |
+| 10     | A6  | Control Box Toggle 3 | NO   | Pin → GND |
 
-**Note:** All buttons use `INPUT_PULLUP` - connect one side to the pin, other side to GND.
+**Note:** All buttons/switches use `INPUT_PULLUP` - connect one side to the pin, other side to GND.
 
 ---
 
@@ -103,42 +117,51 @@ Located in a control box to the right of the yoke:
 
 ### Option 1: General Aviation (Cessna 172, Piper, etc.)
 
-| Button | Location           | Recommended Function | MSFS Binding                        |
-| ------ | ------------------ | -------------------- | ----------------------------------- |
-| 0      | Yoke - Left Thumb  | Push-to-Talk (Radio) | `PUSH TO TALK`                      |
-| 1      | Yoke - Left Index  | **Pause/ESC**        | `PAUSE` or `ESC` (Keyboard binding) |
-| 2      | Yoke - Right Thumb | Toggle View          | `COCKPIT VIEW` or `EXTERNAL VIEW`   |
-| 3      | Yoke - Right Index | Autopilot Disconnect | `TOGGLE AUTOPILOT MASTER`           |
-| 4      | Control Box        | Landing Gear         | `GEAR UP/DOWN`                      |
-| 5      | Control Box        | Flaps Down           | `FLAPS DOWN`                        |
-| 6      | Control Box        | Flaps Up             | `FLAPS UP`                          |
-| 7      | Control Box        | Parking Brake        | `TOGGLE PARKING BRAKE`              |
+| Button | Location             | Recommended Function | MSFS Binding                        |
+| ------ | -------------------- | -------------------- | ----------------------------------- |
+| 0      | Yoke - Left Thumb    | Push-to-Talk (Radio) | `PUSH TO TALK`                      |
+| 1      | Yoke - Left Index    | **Pause/ESC**        | `PAUSE` or `ESC` (Keyboard binding) |
+| 2      | Yoke - Right Thumb   | Toggle View          | `COCKPIT VIEW` or `EXTERNAL VIEW`   |
+| 3      | Yoke - Right Index   | Autopilot Disconnect | `TOGGLE AUTOPILOT MASTER`           |
+| 4      | Control Box Button 1 | Landing Gear         | `GEAR UP/DOWN`                      |
+| 5      | Control Box Button 2 | Flaps Down           | `FLAPS DOWN`                        |
+| 6      | Control Box Button 3 | Flaps Up             | `FLAPS UP`                          |
+| 7      | Control Box Button 4 | Parking Brake        | `TOGGLE PARKING BRAKE`              |
+| 8      | Control Box Toggle 1 | Navigation Lights    | `TOGGLE NAV LIGHTS`                 |
+| 9      | Control Box Toggle 2 | Landing Lights       | `TOGGLE LANDING LIGHTS`             |
+| 10     | Control Box Toggle 3 | Beacon Lights        | `TOGGLE BEACON LIGHTS`              |
 
 ### Option 2: Commercial Aviation (Airbus, Boeing)
 
-| Button | Location           | Recommended Function | MSFS Binding           |
-| ------ | ------------------ | -------------------- | ---------------------- |
-| 0      | Yoke - Left Thumb  | Autopilot Disconnect | `AP MASTER`            |
-| 1      | Yoke - Left Index  | **Pause/ESC**        | `PAUSE` or `ESC`       |
-| 2      | Yoke - Right Thumb | Push-to-Talk         | `PUSH TO TALK`         |
-| 3      | Yoke - Right Index | Trim Reset           | `ELEVATOR TRIM SET 0`  |
-| 4      | Control Box        | Landing Gear         | `GEAR UP/DOWN`         |
-| 5      | Control Box        | Spoilers             | `TOGGLE SPOILERS`      |
-| 6      | Control Box        | Autobrake            | `INCREASE AUTOBRAKE`   |
-| 7      | Control Box        | Parking Brake        | `TOGGLE PARKING BRAKE` |
+| Button | Location             | Recommended Function | MSFS Binding           |
+| ------ | -------------------- | -------------------- | ---------------------- |
+| 0      | Yoke - Left Thumb    | Autopilot Disconnect | `AP MASTER`            |
+| 1      | Yoke - Left Index    | **Pause/ESC**        | `PAUSE` or `ESC`       |
+| 2      | Yoke - Right Thumb   | Push-to-Talk         | `PUSH TO TALK`         |
+| 3      | Yoke - Right Index   | Trim Reset           | `ELEVATOR TRIM SET 0`  |
+| 4      | Control Box Button 1 | Landing Gear         | `GEAR UP/DOWN`         |
+| 5      | Control Box Button 2 | Spoilers             | `TOGGLE SPOILERS`      |
+| 6      | Control Box Button 3 | Autobrake            | `INCREASE AUTOBRAKE`   |
+| 7      | Control Box Button 4 | Parking Brake        | `TOGGLE PARKING BRAKE` |
+| 8      | Control Box Toggle 1 | APU                  | `TOGGLE APU`           |
+| 9      | Control Box Toggle 2 | Strobe Lights        | `TOGGLE STROBE LIGHTS` |
+| 10     | Control Box Toggle 3 | Taxi Lights          | `TOGGLE TAXI LIGHTS`   |
 
 ### Option 3: Combat/Aerobatic
 
-| Button | Location           | Recommended Function | MSFS Binding           |
-| ------ | ------------------ | -------------------- | ---------------------- |
-| 0      | Yoke - Left Thumb  | Weapons Release      | Custom                 |
-| 1      | Yoke - Left Index  | **Pause/ESC**        | `PAUSE`                |
-| 2      | Yoke - Right Thumb | Target Lock          | Custom                 |
-| 3      | Yoke - Right Index | Smoke On/Off         | Custom                 |
-| 4      | Control Box        | Landing Gear         | `GEAR UP/DOWN`         |
-| 5      | Control Box        | Afterburner          | `THROTTLE FULL`        |
-| 6      | Control Box        | Air Brakes           | `TOGGLE SPOILERS`      |
-| 7      | Control Box        | Parking Brake        | `TOGGLE PARKING BRAKE` |
+| Button | Location             | Recommended Function | MSFS Binding           |
+| ------ | -------------------- | -------------------- | ---------------------- |
+| 0      | Yoke - Left Thumb    | Weapons Release      | Custom                 |
+| 1      | Yoke - Left Index    | **Pause/ESC**        | `PAUSE`                |
+| 2      | Yoke - Right Thumb   | Target Lock          | Custom                 |
+| 3      | Yoke - Right Index   | Smoke On/Off         | Custom                 |
+| 4      | Control Box Button 1 | Landing Gear         | `GEAR UP/DOWN`         |
+| 5      | Control Box Button 2 | Afterburner          | `THROTTLE FULL`        |
+| 6      | Control Box Button 3 | Air Brakes           | `TOGGLE SPOILERS`      |
+| 7      | Control Box Button 4 | Parking Brake        | `TOGGLE PARKING BRAKE` |
+| 8      | Control Box Toggle 1 | Master Arm           | Custom                 |
+| 9      | Control Box Toggle 2 | Navigation Lights    | `TOGGLE NAV LIGHTS`    |
+| 10     | Control Box Toggle 3 | Arresting Hook       | Custom                 |
 
 ---
 
@@ -239,7 +262,8 @@ JoystickX    JoystickY    JoystickZ
 - **Pro Micro Pins:**
 
   - Pins 8 and 9 are shared with A8 and A9 (cannot use for both buttons and analog)
-  - Available pins for expansion: 14, 15, A6, A7
+  - Currently used: 2, 3, 4, 5, 6, 7, 10, 16, 14, 15, A6 (digital), A0, A1, A2, A3, A8, A9 (analog)
+  - Available pins for expansion: A7 (1 pin remaining)
 
 - **USB HID Device:**
   - Pro Micro appears as "Arduino Leonardo" in Windows
@@ -252,7 +276,8 @@ JoystickX    JoystickY    JoystickZ
 
 - **Microcontroller:** Pro Micro ATmega32u4 (5V, 16MHz)
 - **Potentiometers:** 6x 10kΩ linear potentiometers
-- **Buttons:** 8x momentary switches (NO or NC as specified)
+- **Momentary Pushbuttons:** 8x momentary switches (4x NC for yoke, 4x NO for control box)
+- **Toggle Switches:** 3x SPST or SPDT toggle switches (ON-OFF or ON-ON)
 - **Wiring:** 22 AWG wire, heat shrink tubing
 - **USB Cable:** Micro-USB cable
 

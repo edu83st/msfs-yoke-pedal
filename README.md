@@ -37,15 +37,16 @@ Located in a control box to the right of the yoke:
 - **Button 6** (Pin A7): Flaps 20% - via voltage divider
 - **Button 7** (Pin A7): Flaps FULL (30-40%) - via voltage divider
 
-**Momentary Pushbutton:**
+**Momentary Pushbuttons:**
 
-- **Button 8** (Pin 6): Control box button (NO)
+- **Button 8** (Pin 6): Control box button 1 (NO)
+- **Button 9** (Pin 7): Control box button 2 (NO)
 
 **Toggle Switches:**
 
-- **Button 9** (Pin 14): Toggle switch 1 (NO)
-- **Button 10** (Pin 15): Toggle switch 2 (NO)
-- **Button 11** (Pin A6): Toggle switch 3 (NO)
+- **Button 10** (Pin 14): Toggle switch 1 (NO)
+- **Button 11** (Pin 15): Toggle switch 2 (NO)
+- **Button 12** (Pin A6): Toggle switch 3 (NO)
 
 **Analog Controls:**
 
@@ -85,10 +86,11 @@ Located in a control box to the right of the yoke:
 | 1      | 3   | Yoke - Left Index    | NO   | Pin → GND |
 | 2      | 4   | Yoke - Right Thumb   | NC   | Pin → GND |
 | 3      | 5   | Yoke - Right Index   | NO   | Pin → GND |
-| 8      | 6   | Control Box Button   | NO   | Pin → GND |
-| 9      | 14  | Control Box Toggle 1 | NO   | Pin → GND |
-| 10     | 15  | Control Box Toggle 2 | NO   | Pin → GND |
-| 11     | A6  | Control Box Toggle 3 | NO   | Pin → GND |
+| 8      | 6   | Control Box Button 1 | NO   | Pin → GND |
+| 9      | 7   | Control Box Button 2 | NO   | Pin → GND |
+| 10     | 14  | Control Box Toggle 1 | NO   | Pin → GND |
+| 11     | 15  | Control Box Toggle 2 | NO   | Pin → GND |
+| 12     | A6  | Control Box Toggle 3 | NO   | Pin → GND |
 
 **Note:** All buttons/switches use `INPUT_PULLUP` - connect one side to the pin, other side to GND.
 
@@ -184,10 +186,11 @@ Position 4 ●
 | 2      | Yoke - Right Thumb   | Toggle View            | `COCKPIT VIEW` or `EXTERNAL VIEW`   |
 | 3      | Yoke - Right Index   | Autopilot Disconnect   | `TOGGLE AUTOPILOT MASTER`           |
 | 4-7    | **Flaps Slider**     | **Flaps 0/10/20/Full** | **See Flaps Controls section**      |
-| 8      | Control Box Button   | Landing Gear           | `GEAR UP/DOWN`                      |
-| 9      | Control Box Toggle 1 | Navigation Lights      | `TOGGLE NAV LIGHTS`                 |
-| 10     | Control Box Toggle 2 | Landing Lights         | `TOGGLE LANDING LIGHTS`             |
-| 11     | Control Box Toggle 3 | Beacon Lights          | `TOGGLE BEACON LIGHTS`              |
+| 8      | Control Box Button 1 | Landing Gear           | `GEAR UP/DOWN`                      |
+| 9      | Control Box Button 2 | Parking Brake          | `TOGGLE PARKING BRAKE`              |
+| 10     | Control Box Toggle 1 | Navigation Lights      | `TOGGLE NAV LIGHTS`                 |
+| 11     | Control Box Toggle 2 | Landing Lights         | `TOGGLE LANDING LIGHTS`             |
+| 12     | Control Box Toggle 3 | Beacon Lights          | `TOGGLE BEACON LIGHTS`              |
 
 ### Option 2: Commercial Aviation (Airbus, Boeing)
 
@@ -198,10 +201,11 @@ Position 4 ●
 | 2      | Yoke - Right Thumb   | Push-to-Talk           | `PUSH TO TALK`                 |
 | 3      | Yoke - Right Index   | Trim Reset             | `ELEVATOR TRIM SET 0`          |
 | 4-7    | **Flaps Slider**     | **Flaps 0/1/2/3/Full** | **See Flaps Controls section** |
-| 8      | Control Box Button   | Landing Gear           | `GEAR UP/DOWN`                 |
-| 9      | Control Box Toggle 1 | APU                    | `TOGGLE APU`                   |
-| 10     | Control Box Toggle 2 | Strobe Lights          | `TOGGLE STROBE LIGHTS`         |
-| 11     | Control Box Toggle 3 | Taxi Lights            | `TOGGLE TAXI LIGHTS`           |
+| 8      | Control Box Button 1 | Landing Gear           | `GEAR UP/DOWN`                 |
+| 9      | Control Box Button 2 | Parking Brake          | `TOGGLE PARKING BRAKE`         |
+| 10     | Control Box Toggle 1 | APU                    | `TOGGLE APU`                   |
+| 11     | Control Box Toggle 2 | Strobe Lights          | `TOGGLE STROBE LIGHTS`         |
+| 12     | Control Box Toggle 3 | Taxi Lights            | `TOGGLE TAXI LIGHTS`           |
 
 ### Option 3: Combat/Aerobatic
 
@@ -212,10 +216,11 @@ Position 4 ●
 | 2      | Yoke - Right Thumb   | Target Lock            | Custom                         |
 | 3      | Yoke - Right Index   | Smoke On/Off           | Custom                         |
 | 4-7    | **Flaps Slider**     | **Flaps/Speed Brakes** | **See Flaps Controls section** |
-| 8      | Control Box Button   | Landing Gear           | `GEAR UP/DOWN`                 |
-| 9      | Control Box Toggle 1 | Master Arm             | Custom                         |
-| 10     | Control Box Toggle 2 | Navigation Lights      | `TOGGLE NAV LIGHTS`            |
-| 11     | Control Box Toggle 3 | Arresting Hook         | Custom                         |
+| 8      | Control Box Button 1 | Landing Gear           | `GEAR UP/DOWN`                 |
+| 9      | Control Box Button 2 | Parking Brake          | `TOGGLE PARKING BRAKE`         |
+| 10     | Control Box Toggle 1 | Master Arm             | Custom                         |
+| 11     | Control Box Toggle 2 | Navigation Lights      | `TOGGLE NAV LIGHTS`            |
+| 12     | Control Box Toggle 3 | Arresting Hook         | Custom                         |
 
 ---
 
@@ -317,9 +322,9 @@ JoystickX    JoystickY    JoystickZ
 - **Pro Micro Pins:**
 
   - Pins 8 and 9 are shared with A8 and A9 (cannot use for both buttons and analog)
-  - Currently used: 2, 3, 4, 5, 6, 14, 15, A6 (digital), A0, A1, A2, A3, A8, A9, A7 (analog)
-  - Available pins for expansion: 7, 10, 16 (3 digital pins remaining)
-  - Total buttons/switches: 12 (8 physical buttons 0-3,8-11 + 4 virtual flaps 4-7)
+  - Currently used: 2, 3, 4, 5, 6, 7, 14, 15, A6 (digital), A0, A1, A2, A3, A8, A9, A7 (analog)
+  - Available pins for expansion: 10, 16 (2 digital pins remaining)
+  - Total buttons/switches: 13 (9 physical buttons 0-3,8-12 + 4 virtual flaps 4-7)
 
 - **USB HID Device:**
   - Pro Micro appears as "Arduino Leonardo" in Windows
@@ -332,7 +337,7 @@ JoystickX    JoystickY    JoystickZ
 
 - **Microcontroller:** Pro Micro ATmega32u4 (5V, 16MHz)
 - **Potentiometers:** 6x 10kΩ linear potentiometers
-- **Momentary Pushbuttons:** 5x momentary switches (2x NC for yoke thumbs, 2x NO for yoke index, 1x NO for control box)
+- **Momentary Pushbuttons:** 6x momentary switches (2x NC for yoke thumbs, 2x NO for yoke index, 2x NO for control box)
 - **Toggle Switches:** 3x SPST or SPDT toggle switches (ON-OFF or ON-ON)
 - **Flaps Slider:** 1x 4-position rotary/slider switch
 - **Resistors for Flaps:** 1kΩ, 2.2kΩ, 4.7kΩ, 10kΩ (1/4W or better)

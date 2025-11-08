@@ -55,8 +55,23 @@ int lastFlapsPosition = -1;
 const int NUM_BUTTONS = 9;  // Physical buttons (0-3, 8-12 except virtual 4-7)
 const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 14, 15, 16};
 const int buttonMapping[NUM_BUTTONS] = {0, 1, 2, 3, 8, 9, 10, 11, 12};  // Map to correct button numbers
-const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false, false}; // true = NC, false = NO
+const bool buttonIsNC[NUM_BUTTONS] = {false, true, false, true, false, false, false, false, false}; // true = NC, false = NO
 int lastButtonState[NUM_BUTTONS] = {0};
+int currentButtonStates[13] = {0};  // Track all button states (0-12) for debug output
+
+// Debug output timing
+const unsigned long DEBUG_INTERVAL = 1000;  // Print every 1 second (1000ms)
+unsigned long lastDebugTime = 0;
+
+// Helper function to print a label and value with fixed total width
+void printLabelValue(const char* label, int value, int totalWidth) {
+  String output = String(label) + String(value);
+  int padding = totalWidth - output.length();
+  Serial.print(output);
+  for (int i = 0; i < padding; i++) {
+    Serial.print(" ");
+  }
+}
 
 // Function to read and update a button state
 // Handles both NO (Normally Open) and NC (Normally Closed) buttons
@@ -66,8 +81,10 @@ void readButton(int buttonIndex) {
   //   NO buttons: Not pressed=HIGH, Pressed=LOW → Need to invert (!)
   //   NC buttons: Not pressed=LOW, Pressed=HIGH → Don't invert
   int currentState = buttonIsNC[buttonIndex] ? rawState : !rawState;
+  int buttonNumber = buttonMapping[buttonIndex];
+  currentButtonStates[buttonNumber] = currentState;  // Update state tracking
   if (currentState != lastButtonState[buttonIndex]) {
-    Joystick.setButton(buttonMapping[buttonIndex], currentState);  // Use mapped button number
+    Joystick.setButton(buttonNumber, currentState);  // Use mapped button number
     lastButtonState[buttonIndex] = currentState;
   }
 }
@@ -90,7 +107,12 @@ void readFlapsSwitch() {
     currentFlapsPosition = 3;  // Flaps FULL (30-40%)
   }
   
-  // Only update if position changed
+  // Update button state tracking for flaps (always, not just on change)
+  for (int i = 4; i <= 7; i++) {
+    currentButtonStates[i] = (i == (4 + currentFlapsPosition)) ? 1 : 0;
+  }
+  
+  // Only update joystick if position changed
   if (currentFlapsPosition != lastFlapsPosition) {
     // Release all flaps buttons first (buttons 4-7)
     for (int i = 4; i <= 7; i++) {
@@ -132,18 +154,6 @@ void loop() {
   Aux1 = analogRead(A3);
   Aux2 = analogRead(A9);
   
-  // Debug output
-  Serial.print("X:");
-  Serial.print(JoystickX);
-  Serial.print(" Y:");
-  Serial.print(JoystickY);
-  Serial.print(" Z:");
-  Serial.print(JoystickZ);
-  Serial.print(" Flaps:");
-  Serial.print(flapsRawValue);
-  Serial.print(" Pos:");
-  Serial.println(currentFlapsPosition);
-
   // Read all button switches
   for (int i = 0; i < NUM_BUTTONS; i++) {
     readButton(i);
@@ -151,6 +161,27 @@ void loop() {
   
   // Read flaps 4-position slider switch
   readFlapsSwitch();
+
+  // Debug output (print every 1 second)
+  unsigned long currentTime = millis();
+  if (currentTime - lastDebugTime >= DEBUG_INTERVAL) {
+    // Print each column with label and value, fixed width for alignment
+    printLabelValue("X:", JoystickX, 8);
+    printLabelValue("Y:", JoystickY, 8);
+    printLabelValue("Z:", JoystickZ, 8);
+    printLabelValue("Throttle:", Throttle, 12);
+    printLabelValue("Aux1:", Aux1, 10);
+    printLabelValue("Aux2:", Aux2, 10);
+    printLabelValue("Flaps:", flapsRawValue, 10);
+    printLabelValue("Pos:", currentFlapsPosition, 7);
+    Serial.print("Btns:");
+    // Print all button states (0-3, 8-12, and virtual flaps 4-7)
+    for (int i = 0; i <= 12; i++) {
+      Serial.print(currentButtonStates[i] ? "1" : "0");
+    }
+    Serial.println();
+    lastDebugTime = currentTime;
+  }
 
   // Output control values to joystick
   Joystick.setXAxis(JoystickX);

@@ -19,6 +19,26 @@ int Rudder;
 int Aux1;
 int Aux2;
 
+// Analog axis range configuration (min, max)
+// Adjust these values based on your potentiometer readings
+const int AXIS_X_MIN = 0;
+const int AXIS_X_MAX = 965;        // Roll: ±90° (180° total) - Rotación lateral del yoke
+
+const int AXIS_Y_MIN = 0;
+const int AXIS_Y_MAX = 850;        // Pitch: Centro=350, Max=808 - Empujar/jalar yoke
+
+const int AXIS_Z_MIN = 143;
+const int AXIS_Z_MAX = 735;        // Yaw: ±45° (90° total) - Pedales de timón
+
+const int AXIS_THROTTLE_MIN = 154;
+const int AXIS_THROTTLE_MAX = 448; // Throttle: 0° a ~45° - Palanca de potencia
+
+const int AXIS_AUX1_MIN = 158;
+const int AXIS_AUX1_MAX = 456;     // Aux1: ~30° - Control auxiliar 1
+
+const int AXIS_AUX2_MIN = 158;
+const int AXIS_AUX2_MAX = 456;     // Aux2: ~30° - Control auxiliar 2
+
 // Flaps 4-position slider switch (using voltage divider on A10)
 // Position values (approximate, adjust based on your resistor values):
 //   Position 1: 920-950 (Flaps 0% / UP)
@@ -29,6 +49,9 @@ const int FLAPS_PIN = A10;
 int flapsRawValue = 0;
 int currentFlapsPosition = 0;  // 0=UP, 1=10%, 2=20%, 3=FULL
 int lastFlapsPosition = -1;
+int stableFlapsValue = 0;  // Filtered value for stability
+int flapsReadings[5] = {0};  // Array for averaging
+int flapsReadingIndex = 0;  // Index for circular buffer
 
 // Button and Toggle Switch state tracking
 // Physical button connections:
@@ -55,12 +78,12 @@ int lastFlapsPosition = -1;
 const int NUM_BUTTONS = 9;  // Physical buttons (0-3, 8-12 except virtual 4-7)
 const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 14, 15, 16};
 const int buttonMapping[NUM_BUTTONS] = {0, 1, 2, 3, 8, 9, 10, 11, 12};  // Map to correct button numbers
-const bool buttonIsNC[NUM_BUTTONS] = {false, true, false, true, false, false, false, false, false}; // true = NC, false = NO
+const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false, false}; // true = NC, false = NO
 int lastButtonState[NUM_BUTTONS] = {0};
 int currentButtonStates[13] = {0};  // Track all button states (0-12) for debug output
 
 // Debug output timing
-const unsigned long DEBUG_INTERVAL = 1000;  // Print every 1 second (1000ms)
+const unsigned long DEBUG_INTERVAL = 100;  // Print every 100 milliseconds
 unsigned long lastDebugTime = 0;
 
 // Helper function to print a label and value with fixed total width
@@ -95,16 +118,46 @@ void readButton(int buttonIndex) {
 void readFlapsSwitch() {
   flapsRawValue = analogRead(FLAPS_PIN);
   
-  // Determine position based on voltage reading
-  // Adjust these thresholds based on your actual resistor values
-  if (flapsRawValue > 850) {
-    currentFlapsPosition = 0;  // Flaps UP (0%)
-  } else if (flapsRawValue > 550) {
-    currentFlapsPosition = 1;  // Flaps 10%
-  } else if (flapsRawValue > 250) {
-    currentFlapsPosition = 2;  // Flaps 20%
+  // Add reading to circular buffer for averaging
+  flapsReadings[flapsReadingIndex] = flapsRawValue;
+  flapsReadingIndex = (flapsReadingIndex + 1) % 5;
+  
+  // Calculate average of last 5 readings for stability
+  int sum = 0;
+  for (int i = 0; i < 5; i++) {
+    sum += flapsReadings[i];
+  }
+  stableFlapsValue = sum / 5;
+  
+  // Calculate variability (max - min) to detect floating pin
+  int minVal = flapsReadings[0];
+  int maxVal = flapsReadings[0];
+  for (int i = 1; i < 5; i++) {
+    if (flapsReadings[i] < minVal) minVal = flapsReadings[i];
+    if (flapsReadings[i] > maxVal) maxVal = flapsReadings[i];
+  }
+  int variability = maxVal - minVal;
+  
+  // Detect if pin is floating (not connected)
+  // Floating pins show: very high/low values OR high variability (>200)
+  // When floating, maintain default position (UP/0) to prevent erratic behavior
+  bool isFloating = (stableFlapsValue > 950) || (stableFlapsValue < 50) || (variability > 200);
+  
+  if (isFloating) {
+    // Pin not connected - maintain default position (UP/0)
+    currentFlapsPosition = 0;
   } else {
-    currentFlapsPosition = 3;  // Flaps FULL (30-40%)
+    // Determine position based on filtered voltage reading
+    // Adjust these thresholds based on your actual resistor values
+    if (stableFlapsValue > 850) {
+      currentFlapsPosition = 0;  // Flaps UP (0%)
+    } else if (stableFlapsValue > 550) {
+      currentFlapsPosition = 1;  // Flaps 10%
+    } else if (stableFlapsValue > 250) {
+      currentFlapsPosition = 2;  // Flaps 20%
+    } else {
+      currentFlapsPosition = 3;  // Flaps FULL (30-40%)
+    }
   }
   
   // Update button state tracking for flaps (always, not just on change)
@@ -137,12 +190,12 @@ void setup() {
   
   // Initialize Joystick Library
   Joystick.begin();
-  Joystick.setXAxisRange(0, 965);        // Roll: ±90° (180° total) - Rotación lateral del yoke
-  Joystick.setYAxisRange(192, 522);      // Pitch: ±20° (40° total) - Empujar/jalar yoke
-  Joystick.setZAxisRange(143, 735);      // Yaw: ±45° (90° total) - Pedales de timón
-  Joystick.setRxAxisRange(158, 456);     // Aux1: ~30° - Control auxiliar 1
-  Joystick.setRyAxisRange(158, 456);     // Aux2: ~30° - Control auxiliar 2
-  Joystick.setThrottleRange(154, 448);   // Throttle: 0° a ~45° - Palanca de potencia
+  Joystick.setXAxisRange(AXIS_X_MIN, AXIS_X_MAX);
+  Joystick.setYAxisRange(AXIS_Y_MIN, AXIS_Y_MAX);
+  Joystick.setZAxisRange(AXIS_Z_MIN, AXIS_Z_MAX);
+  Joystick.setThrottleRange(AXIS_THROTTLE_MIN, AXIS_THROTTLE_MAX);
+  Joystick.setRxAxisRange(AXIS_AUX1_MIN, AXIS_AUX1_MAX);
+  Joystick.setRyAxisRange(AXIS_AUX2_MIN, AXIS_AUX2_MAX);
 }
 
 void loop() {
@@ -172,7 +225,7 @@ void loop() {
     printLabelValue("Throttle:", Throttle, 12);
     printLabelValue("Aux1:", Aux1, 10);
     printLabelValue("Aux2:", Aux2, 10);
-    printLabelValue("Flaps:", flapsRawValue, 10);
+    printLabelValue("Flaps:", stableFlapsValue, 10);
     printLabelValue("Pos:", currentFlapsPosition, 7);
     Serial.print("Btns:");
     // Print all button states (0-3, 8-12, and virtual flaps 4-7)
@@ -184,9 +237,10 @@ void loop() {
   }
 
   // Output control values to joystick
+  // Invert Y and Z axes: inverted = max + min - original
   Joystick.setXAxis(JoystickX);
-  Joystick.setYAxis(JoystickY);
-  Joystick.setZAxis(JoystickZ);
+  Joystick.setYAxis(AXIS_Y_MAX + AXIS_Y_MIN - JoystickY);  // Inverted Y axis
+  Joystick.setZAxis(AXIS_Z_MAX + AXIS_Z_MIN - JoystickZ);  // Inverted Z axis
   Joystick.setThrottle(Throttle);
   Joystick.setRxAxis(Aux1);
   Joystick.setRyAxis(Aux2);

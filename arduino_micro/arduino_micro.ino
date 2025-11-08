@@ -9,8 +9,8 @@ Joystick_ Joystick;
 //   Y-Axis (A1) -> Pitch / Elevator (nose up/down) - Yoke push/pull
 //   Z-Axis (A8) -> Yaw / Rudder (nose left/right) - Pedals
 //   Throttle (A2) -> Engine power - Throttle lever in control box
-//   Aux1 (A9) -> Mixture or Propeller Pitch - Control box
-//   Aux2 (A3) -> Elevator Trim - Trim wheel in control box
+//   Aux1 (A3) -> Mixture or Propeller Pitch - Control box
+//   Aux2 (A9) -> Elevator Trim - Trim wheel in control box
 int JoystickX;
 int JoystickY;
 int JoystickZ;
@@ -19,13 +19,13 @@ int Rudder;
 int Aux1;
 int Aux2;
 
-// Flaps 4-position slider switch (using voltage divider on A7)
+// Flaps 4-position slider switch (using voltage divider on A10)
 // Position values (approximate, adjust based on your resistor values):
 //   Position 1: 920-950 (Flaps 0% / UP)
 //   Position 2: 700-750 (Flaps 10%)
 //   Position 3: 400-450 (Flaps 20%)
 //   Position 4: 100-150 (Flaps FULL 30-40%)
-const int FLAPS_PIN = A7;
+const int FLAPS_PIN = A10;
 int flapsRawValue = 0;
 int currentFlapsPosition = 0;  // 0=UP, 1=10%, 2=20%, 3=FULL
 int lastFlapsPosition = -1;
@@ -48,12 +48,12 @@ int lastFlapsPosition = -1;
 //   CONTROL BOX TOGGLE SWITCHES (on/off switches):
 //   Button 10 -> Pin 14 (NO) - Toggle switch 1 (MISO)
 //   Button 11 -> Pin 15 (NO) - Toggle switch 2 (SCK)
-//   Button 12 -> Pin A6 (NO) - Toggle switch 3 (D4)
+//   Button 12 -> Pin 16 (NO) - Toggle switch 3 (MOSI)
 //
 // Wiring: Connect one side of each button/switch to the pin, other side to GND
 // Note: Pins 8/9 are NOT used (shared with A8/A9 for potentiometers)
 const int NUM_BUTTONS = 9;  // Physical buttons (0-3, 8-12 except virtual 4-7)
-const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 14, 15, A6};
+const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 14, 15, 16};
 const int buttonMapping[NUM_BUTTONS] = {0, 1, 2, 3, 8, 9, 10, 11, 12};  // Map to correct button numbers
 const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false, false}; // true = NC, false = NO
 int lastButtonState[NUM_BUTTONS] = {0};
@@ -129,8 +129,8 @@ void loop() {
   JoystickY = analogRead(A1);
   JoystickZ = analogRead(A8);
   Throttle = analogRead(A2);
-  Aux1 = analogRead(A9);
-  Aux2 = analogRead(A3);
+  Aux1 = analogRead(A3);
+  Aux2 = analogRead(A9);
   
   // Debug output
   Serial.print("X:");

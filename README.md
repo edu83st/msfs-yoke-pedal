@@ -109,7 +109,7 @@ The flaps slider uses a **voltage divider** circuit on pin A10 to read 4 positio
 | 3        | 20%           | ~2.0V   | 250-550            | Button 6      |
 | 4        | FULL (30-40%) | ~0.5V   | 0-250              | Button 7      |
 
-**Wiring Diagram:**
+**Wiring Diagram (Single Pin per Position):**
 
 ```
          +5V
@@ -133,14 +133,155 @@ Position 4 ●
          GND
 ```
 
-**Required Resistors:**
+**Wiring Diagram (2 Pins per Position - Slider Switch):**
+
+Si tu switch deslizante tiene 2 pines por posición, conecta así:
+
+```
+         +5V
+          |
+        [R1] 1kΩ
+          |
+          ├───► Pin 1A (Position 1)
+          |
+        [R2] 2.2kΩ
+          |
+          ├───► Pin 2A (Position 2)
+          |
+        [R3] 4.7kΩ
+          |
+          ├───► Pin 3A (Position 3)
+          |
+        [R4] 10kΩ
+          |
+          ├───► Pin 4A (Position 4)
+          |
+         GND
+
+Switch Slider (4 positions, 2 pins each):
+┌─────────────────────────────────────┐
+│  Position 1: Pin 1A ──── Pin 1B   │
+│  Position 2: Pin 2A ──── Pin 2B   │
+│  Position 3: Pin 3A ──── Pin 3B   │
+│  Position 4: Pin 4A ──── Pin 4B   │
+└─────────────────────────────────────┘
+         │
+         └───► A10 (Arduino) ← Conectar todos los pins B juntos
+
+Conexión:
+- Todos los pins B (1B, 2B, 3B, 4B) → Conectar juntos → A10 (Arduino)
+- Pin 1A → Después de R1 (1kΩ)
+- Pin 2A → Después de R2 (2.2kΩ)
+- Pin 3A → Después de R3 (4.7kΩ)
+- Pin 4A → Después de R4 (10kΩ)
+```
+
+**Alternativa más simple (si el switch tiene un pin común):**
+
+Si tu switch tiene un pin común (COM) y 4 pines de posición:
+
+```
+         +5V
+          |
+        [R1] 1kΩ ────► Position 1 Pin
+          |
+        [R2] 2.2kΩ ────► Position 2 Pin
+          |
+        [R3] 4.7kΩ ────► Position 3 Pin
+          |
+        [R4] 10kΩ ────► Position 4 Pin
+          |
+         GND
+
+Switch:
+  COM Pin ────► A10 (Arduino)
+
+  Cuando está en Position 1: COM conecta a Position 1 Pin
+  Cuando está en Position 2: COM conecta a Position 2 Pin
+  Cuando está en Position 3: COM conecta a Position 3 Pin
+  Cuando está en Position 4: COM conecta a Position 4 Pin
+```
+
+**Required Resistors (Original):**
 
 - R1: 1kΩ
 - R2: 2.2kΩ
 - R3: 4.7kΩ
 - R4: 10kΩ
 
-**Note:** These values are approximate. You may need to adjust the thresholds in code (lines 81-88) based on your actual measurements in Serial Monitor.
+**Alternative Configuration (with available resistors: 100Ω, 220Ω, 1kΩ, 10kΩ):**
+
+**Opción 1: Con 220Ω (menor separación entre posiciones 2 y 3):**
+
+```
+         +5V
+          |
+        [R1] 100Ω
+          |
+Position 1 ●──────► A10 (Arduino)  → ~4.95V (analogRead ~1013)
+          |
+        [R2] 1kΩ
+          |
+Position 2 ●                        → ~4.42V (analogRead ~905)
+          |
+        [R3] 220Ω
+          |
+Position 3 ●                        → ~3.62V (analogRead ~741)
+          |
+        [R4] 10kΩ
+          |
+Position 4 ●                        → ~0.44V (analogRead ~90)
+          |
+         GND
+```
+
+**Opción 2: Con dos 1kΩ (MEJOR - mayor separación entre posiciones):**
+
+```
+         +5V
+          |
+        [R1] 100Ω
+          |
+Position 1 ●──────► A10 (Arduino)  → ~4.96V (analogRead ~1015)
+          |
+        [R2] 1kΩ
+          |
+Position 2 ●                        → ~4.55V (analogRead ~931)
+          |
+        [R3] 1kΩ
+          |
+Position 3 ●                        → ~4.13V (analogRead ~846)
+          |
+        [R4] 10kΩ
+          |
+Position 4 ●                        → ~0V (analogRead ~0)
+          |
+         GND
+```
+
+**Resistencias necesarias (Opción 2 - RECOMENDADA):**
+
+- R1: 100Ω
+- R2: 1kΩ (1000Ω)
+- R3: 1kΩ (1000Ω) ← Usar segunda resistencia de 1kΩ en lugar de 220Ω
+- R4: 10kΩ
+
+**Valores esperados (Opción 2 - con dos 1kΩ):**
+| Position | Voltage | analogRead() Range | Button | Separación |
+|----------|---------|-------------------|--------|------------|
+| 1 (UP) | ~4.96V | 950-1023 | Button 4 | ~84 unidades |
+| 2 (10%) | ~4.55V | 850-950 | Button 5 | ~85 unidades |
+| 3 (20%) | ~4.13V | 700-850 | Button 6 | ~846 unidades |
+| 4 (FULL) | ~0V | 0-700 | Button 7 | - |
+
+**Ventajas de usar dos 1kΩ:**
+
+- ✅ Mayor separación entre posiciones 2 y 3 (931 vs 846 = 85 unidades vs 164 unidades anterior)
+- ✅ Mejor distribución de voltajes
+- ✅ Más fácil de detectar cada posición sin ambigüedad
+- ✅ Mayor margen de error tolerado
+
+**Note:** Estos valores son aproximados. Deberás ajustar los umbrales en el código basándote en las mediciones reales del Serial Monitor. Los valores exactos pueden variar ligeramente debido a tolerancias de las resistencias.
 
 ---
 

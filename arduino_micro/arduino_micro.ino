@@ -282,7 +282,7 @@ void loop() {
 
   // Output smoothed control values to joystick
   // Invert Y and Z axes: inverted = max + min - original
-  Joystick.setXAxis(JoystickX_smooth);
+  Joystick.setXAxis(JoystickX);  // X axis without smoothing
   Joystick.setYAxis(AXIS_Y_MAX + AXIS_Y_MIN - JoystickY_smooth);  // Inverted Y axis
   Joystick.setZAxis(AXIS_Z_MAX + AXIS_Z_MIN - JoystickZ_smooth);  // Inverted Z axis (smoothed)
   Joystick.setThrottle(Throttle_smooth);

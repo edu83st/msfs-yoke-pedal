@@ -60,8 +60,8 @@ const int AXIS_THROTTLE_MAX = 483; // Throttle: Máximo real del potenciómetro 
 const int AXIS_AUX1_MIN = 166;    // Aux1: Mínimo real del potenciómetro (Fuel Mixer)
 const int AXIS_AUX1_MAX = 452;    // Aux1: Máximo real del potenciómetro (Fuel Mixer)
 
-const int AXIS_FLAPS_MIN = 166;   // Flaps (A10): Mínimo real del potenciómetro (ajustar según lectura real)
-const int AXIS_FLAPS_MAX = 452;   // Flaps (A10): Máximo real del potenciómetro (ajustar según lectura real)
+const int AXIS_FLAPS_MIN = 434;   // Flaps (A10): Mínimo real del potenciómetro (ajustar según lectura real)
+const int AXIS_FLAPS_MAX = 639;   // Flaps (A10): Máximo real del potenciómetro (ajustar según lectura real)
 
 const int AXIS_AUX2_MIN = 199;    // Aux2: Mínimo real del potenciómetro (Elevator Trim)
 const int AXIS_AUX2_MAX = 482;    // Aux2: Máximo real del potenciómetro (Elevator Trim)
@@ -93,6 +93,7 @@ const int NUM_BUTTONS = 9;  // Physical buttons (0-3, 8-12)
 const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 14, 15, 16};
 const int buttonMapping[NUM_BUTTONS] = {0, 1, 2, 3, 8, 9, 10, 11, 12};  // Map to correct button numbers
 const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false, false}; // true = NC, false = NO
+const bool buttonInverted[NUM_BUTTONS] = {false, false, false, false, false, false, true, true, true}; // true = invert logic (for lights switches 10-12)
 int lastButtonState[NUM_BUTTONS] = {0};
 int currentButtonStates[13] = {0};  // Track all button states (0-3, 4-7 virtual flaps, 8-12) for debug output
 
@@ -134,12 +135,19 @@ void printLabelValue(const char* label, int value, int totalWidth) {
 
 // Function to read and update a button state
 // Handles both NO (Normally Open) and NC (Normally Closed) buttons
+// Also handles inverted logic for specific buttons (e.g., lights switches)
 void readButton(int buttonIndex) {
   int rawState = digitalRead(buttonPins[buttonIndex]);
   // Logic explanation with INPUT_PULLUP:
   //   NO buttons: Not pressed=HIGH, Pressed=LOW → Need to invert (!)
   //   NC buttons: Not pressed=LOW, Pressed=HIGH → Don't invert
   int currentState = buttonIsNC[buttonIndex] ? rawState : !rawState;
+  
+  // Apply inversion if needed (for lights switches that are physically reversed)
+  if (buttonInverted[buttonIndex]) {
+    currentState = !currentState;
+  }
+  
   int buttonNumber = buttonMapping[buttonIndex];
   currentButtonStates[buttonNumber] = currentState;  // Update state tracking
   if (currentState != lastButtonState[buttonIndex]) {

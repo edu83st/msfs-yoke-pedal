@@ -51,7 +51,7 @@ Located in a control box to the right of the yoke:
 **Analog Controls:**
 
 - **Throttle** (Pin A2): Engine power lever
-- **Aux1** (Pin A3): Mixture or Propeller Pitch
+- **Aux1** (Pin A3): Fuel Mixer (RxAxis) - Available for binding in MSFS
 - **Aux2** (Pin A9): Elevator Trim Wheel
 
 #### **Rudder Pedals**
@@ -75,7 +75,8 @@ Located in a control box to the right of the yoke:
 | A1  | Y-Axis   | Pitch (Elevator) | 192 → 522 | ±20° (40° total)  |
 | A8  | Z-Axis   | Yaw (Rudder)     | 143 → 735 | ±45° (90° total)  |
 | A2  | Throttle | Engine Power     | 154 → 448 | 0° → 45°          |
-| A3  | RxAxis   | Mixture/Prop     | 158 → 456 | ~30°              |
+| A3  | RxAxis   | Fuel Mixer       | 166 → 452 | ~30°              |
+| A10 | -        | Flaps Detection  | 166 → 452 | 4-position slider |
 | A9  | RyAxis   | Elevator Trim    | 158 → 456 | ~30°              |
 
 ### Digital Inputs (Buttons & Switches)
@@ -281,7 +282,9 @@ Position 4 ●                        → ~0V (analogRead ~0)
 - ✅ Más fácil de detectar cada posición sin ambigüedad
 - ✅ Mayor margen de error tolerado
 
-**Note:** Estos valores son aproximados. Deberás ajustar los umbrales en el código basándote en las mediciones reales del Serial Monitor. Los valores exactos pueden variar ligeramente debido a tolerancias de las resistencias.
+**Note:** Estos valores son aproximados. Deberás ajustar los umbrales `AXIS_FLAPS_MIN` y `AXIS_FLAPS_MAX` en el código basándote en las mediciones reales del Serial Monitor. Los valores exactos pueden variar ligeramente debido a tolerancias de las resistencias.
+
+**Important:** The flaps slider is now connected to pin **A10** (not A3). Pin A3 (Aux1) is now available as a full analog axis (RxAxis) for binding to Fuel Mixer in MSFS.
 
 ---
 
@@ -298,10 +301,10 @@ Position 4 ●                        → ~0V (analogRead ~0)
 
 ### Auxiliary Controls
 
-| Axis          | USB Axis   | MSFS 2024 Binding Options              |
-| ------------- | ---------- | -------------------------------------- |
-| Aux1 (RxAxis) | Rotation X | **MIXTURE AXIS** or **PROPELLER AXIS** |
-| Aux2 (RyAxis) | Rotation Y | **ELEVATOR TRIM AXIS** (Recommended)   |
+| Axis          | USB Axis   | MSFS 2024 Binding Options            |
+| ------------- | ---------- | ------------------------------------ |
+| Aux1 (RxAxis) | Rotation X | **FUEL MIXER AXIS** (Recommended)    |
+| Aux2 (RyAxis) | Rotation Y | **ELEVATOR TRIM AXIS** (Recommended) |
 
 ### Flaps Controls
 
@@ -430,7 +433,9 @@ JoystickX    JoystickY    JoystickZ
 **Solution:**
 
 1. Open Serial Monitor and check actual min/max values
-2. Update ranges in code (lines 63-68)
+2. Update ranges in code:
+   - Analog axes: Update `AXIS_X_MIN/MAX`, `AXIS_Y_MIN/MAX`, `AXIS_Z_MIN/MAX`, `AXIS_THROTTLE_MIN/MAX`, `AXIS_AUX1_MIN/MAX`, `AXIS_AUX2_MIN/MAX`
+   - Flaps slider: Update `AXIS_FLAPS_MIN/MAX` for A10
 3. Re-upload and recalibrate in MSFS
 
 ---
@@ -466,6 +471,8 @@ JoystickX    JoystickY    JoystickZ
   - Currently used: 2, 3, 4, 5, 6, 7, 14, 15, 16 (digital), A0, A1, A2, A3, A8, A9, A10 (analog)
   - Available pins for expansion: 10, A6, A7 (3 pins remaining: 1 digital + 2 analog)
   - Total buttons/switches: 13 (9 physical buttons 0-3,8-12 + 4 virtual flaps 4-7)
+  - **Pin A3 (Aux1/RxAxis):** Now available as full analog axis for Fuel Mixer binding in MSFS
+  - **Pin A10:** Used for flaps 4-position slider detection (virtual buttons 4-7)
 
 - **USB HID Device:**
   - Pro Micro appears as "Arduino Leonardo" in Windows

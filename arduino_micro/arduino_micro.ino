@@ -41,6 +41,7 @@ int lastFlapsPosition = -1;
 // Higher values = less smoothing (more responsive, less stable)
 // Recommended: 0.1-0.3 for very smooth, 0.4-0.6 for balanced, 0.7-0.9 for responsive
 const float SMOOTHING_ALPHA = 0.15;  // Good balance for reducing noise while maintaining responsiveness
+const float SMOOTHING_ALPHA_X = 0.08;  // Increased smoothing for X axis (roll) - more stable, reduces oscillations
 const float SMOOTHING_ALPHA_Z = 0.08;  // Increased smoothing for Z axis (pedals) - more stable, reduces oscillations
 
 // Analog axis range configuration (min, max)
@@ -258,7 +259,7 @@ void loop() {
   Aux2 = analogRead(A9);
   
   // Apply exponential smoothing filter to reduce noise and oscillations
-  JoystickX_smooth = smoothValue(JoystickX, JoystickX_smooth, SMOOTHING_ALPHA);
+  JoystickX_smooth = smoothValue(JoystickX, JoystickX_smooth, SMOOTHING_ALPHA_X);  // Increased smoothing for X axis
   JoystickY_smooth = smoothValue(JoystickY, JoystickY_smooth, SMOOTHING_ALPHA);
   JoystickZ_smooth = smoothValue(JoystickZ, JoystickZ_smooth, SMOOTHING_ALPHA_Z);  // Increased smoothing for Z axis
   Throttle_smooth = smoothValue(Throttle, Throttle_smooth, SMOOTHING_ALPHA);
@@ -300,7 +301,7 @@ void loop() {
 
   // Output smoothed control values to joystick
   // Invert Y and Z axes: inverted = max + min - original
-  Joystick.setXAxis(JoystickX);  // X axis without smoothing
+  Joystick.setXAxis(JoystickX_smooth);  // X axis with smoothing (reduces vibration)
   Joystick.setYAxis(AXIS_Y_MAX + AXIS_Y_MIN - JoystickY_smooth);  // Inverted Y axis
   Joystick.setZAxis(AXIS_Z_MAX + AXIS_Z_MIN - JoystickZ_smooth);  // Inverted Z axis (smoothed)
   Joystick.setThrottle(Throttle_smooth);

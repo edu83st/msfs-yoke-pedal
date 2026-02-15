@@ -159,28 +159,58 @@ void readButton(int buttonIndex) {
 
 // Function to read flaps 4-position control
 // Uses A10 potentiometer angle to detect 4 flap positions
-// Divides the A10 range into 4 equal segments
 // Maps positions to buttons 4-7 (MSFS shows as Buttons 5-8 due to 1-based indexing)
+// Each position has a symmetric range around its center value
 void readFlapsSwitch() {
   flapsRawValue = analogRead(FLAPS_PIN);
   
-  // Calculate range and thresholds for 4 positions
-  int range = AXIS_FLAPS_MAX - AXIS_FLAPS_MIN;
-  int quarterRange = range / 4;
-  int threshold1 = AXIS_FLAPS_MIN + quarterRange;      // 25% of range
-  int threshold2 = AXIS_FLAPS_MIN + (quarterRange * 2); // 50% of range
-  int threshold3 = AXIS_FLAPS_MIN + (quarterRange * 3); // 75% of range
+  // Position center values
+  const int FLAP_0_CENTER = 506;  // Flaps UP (0%)
+  const int FLAP_1_CENTER = 572;  // Flaps 10%
+  const int FLAP_2_CENTER = 634;  // Flaps 20%
+  const int FLAP_3_CENTER = 700;  // Flaps FULL (30-40%)
   
-  // Determine position based on potentiometer angle
-  // Divide range into 4 equal segments
-  if (flapsRawValue < threshold1) {
-    currentFlapsPosition = 0;  // Flaps UP (0%) - 0-25% of range
-  } else if (flapsRawValue < threshold2) {
-    currentFlapsPosition = 1;  // Flaps 10% - 25-50% of range
-  } else if (flapsRawValue < threshold3) {
-    currentFlapsPosition = 2;  // Flaps 20% - 50-75% of range
+  // Threshold: symmetric range around each center value
+  // Adjust this value to change the sensitivity range for each position
+  const int FLAPS_THRESHOLD = 33;  // Range: center ± threshold/2
+  
+  // Calculate ranges for each position: center ± threshold/2
+  const int FLAP_0_MIN = FLAP_0_CENTER - FLAPS_THRESHOLD / 2;
+  const int FLAP_0_MAX = FLAP_0_CENTER + FLAPS_THRESHOLD / 2;
+  const int FLAP_1_MIN = FLAP_1_CENTER - FLAPS_THRESHOLD / 2;
+  const int FLAP_1_MAX = FLAP_1_CENTER + FLAPS_THRESHOLD / 2;
+  const int FLAP_2_MIN = FLAP_2_CENTER - FLAPS_THRESHOLD / 2;
+  const int FLAP_2_MAX = FLAP_2_CENTER + FLAPS_THRESHOLD / 2;
+  const int FLAP_3_MIN = FLAP_3_CENTER - FLAPS_THRESHOLD / 2;
+  const int FLAP_3_MAX = FLAP_3_CENTER + FLAPS_THRESHOLD / 2;
+  
+  // Determine position based on potentiometer value
+  // Each position maintains its state within its symmetric range
+  if (flapsRawValue >= FLAP_0_MIN && flapsRawValue <= FLAP_0_MAX) {
+    currentFlapsPosition = 0;  // Flaps UP (0%) - Range: 506 ± 16.5 (490-523)
+  } else if (flapsRawValue >= FLAP_1_MIN && flapsRawValue <= FLAP_1_MAX) {
+    currentFlapsPosition = 1;  // Flaps 10% - Range: 572 ± 16.5 (556-589)
+  } else if (flapsRawValue >= FLAP_2_MIN && flapsRawValue <= FLAP_2_MAX) {
+    currentFlapsPosition = 2;  // Flaps 20% - Range: 634 ± 16.5 (618-651)
+  } else if (flapsRawValue >= FLAP_3_MIN && flapsRawValue <= FLAP_3_MAX) {
+    currentFlapsPosition = 3;  // Flaps FULL (30-40%) - Range: 700 ± 16.5 (684-717)
   } else {
-    currentFlapsPosition = 3;  // Flaps FULL (30-40%) - 75-100% of range
+    // Outside all ranges: maintain last position or use nearest center
+    // This handles edge cases where value is between ranges
+    int diff0 = abs(flapsRawValue - FLAP_0_CENTER);
+    int diff1 = abs(flapsRawValue - FLAP_1_CENTER);
+    int diff2 = abs(flapsRawValue - FLAP_2_CENTER);
+    int diff3 = abs(flapsRawValue - FLAP_3_CENTER);
+    
+    if (diff0 <= diff1 && diff0 <= diff2 && diff0 <= diff3) {
+      currentFlapsPosition = 0;
+    } else if (diff1 <= diff2 && diff1 <= diff3) {
+      currentFlapsPosition = 1;
+    } else if (diff2 <= diff3) {
+      currentFlapsPosition = 2;
+    } else {
+      currentFlapsPosition = 3;
+    }
   }
   
   // Update button state tracking for flaps (always, not just on change)

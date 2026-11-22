@@ -89,16 +89,19 @@ const int AXIS_AUX2_MAX = 482;    // Aux2: Máximo real del potenciómetro (Elev
 //   Button 11 (MSFS shows as Button 12) -> Pin 15 (NO) - Toggle switch 2 (SCK)
 //   Button 12 (MSFS shows as Button 13) -> Pin 16 (NO) - Toggle switch 3 (MOSI)
 //
+//   PEDALS BUTTON (momentary pushbutton under the right pedal):
+//   Button 13 (MSFS shows as Button 14) -> Pin 1 (TXO) (NO) - Brakes (bind to BRAKES in MSFS)
+//
 // Wiring: Connect one side of each button/switch to the pin, other side to GND
 // Note: Pins 8/9 are NOT used (shared with A8/A9 for potentiometers)
 // Note: MSFS uses 1-based button indexing, so Button 0 appears as Button 1 in MSFS
-const int NUM_BUTTONS = 9;  // Physical buttons (0-3, 8-12)
-const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 14, 15, 16};
-const int buttonMapping[NUM_BUTTONS] = {0, 1, 2, 3, 8, 9, 10, 11, 12};  // Map to correct button numbers
-const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false, false}; // true = NC, false = NO
-const bool buttonInverted[NUM_BUTTONS] = {false, false, false, false, false, false, true, true, true}; // true = invert logic (for lights switches 10-12)
+const int NUM_BUTTONS = 10;  // Physical buttons (0-3, 8-13)
+const int buttonPins[NUM_BUTTONS] = {2, 3, 4, 5, 6, 7, 14, 15, 16, 1};
+const int buttonMapping[NUM_BUTTONS] = {0, 1, 2, 3, 8, 9, 10, 11, 12, 13};  // Map to correct button numbers
+const bool buttonIsNC[NUM_BUTTONS] = {true, false, true, false, false, false, false, false, false, false}; // true = NC, false = NO
+const bool buttonInverted[NUM_BUTTONS] = {false, false, false, false, false, false, true, true, true, false}; // true = invert logic (for lights switches 10-12)
 int lastButtonState[NUM_BUTTONS] = {0};
-int currentButtonStates[13] = {0};  // Track all button states (0-3, 4-7 virtual flaps, 8-12) for debug output
+int currentButtonStates[14] = {0};  // Track all button states (0-3, 4-7 virtual flaps, 8-13) for debug output
 
 // Debug output timing
 const unsigned long DEBUG_INTERVAL = 100;  // Print every 100 milliseconds
@@ -309,9 +312,9 @@ void loop() {
     printLabelValue("FlapsSm:", flapsSmooth, 12);       // Flaps smoothed value (used for detection)
     printLabelValue("Pos:", currentFlapsPosition, 7);
     Serial.print("Btns:");
-    // Print all button states (0-3 yoke, 4-7 virtual flaps, 8-12 control box)
-    // Note: In MSFS, these appear as buttons 1-13 due to 1-based indexing
-    for (int i = 0; i <= 12; i++) {
+    // Print all button states (0-3 yoke, 4-7 virtual flaps, 8-12 control box, 13 brakes)
+    // Note: In MSFS, these appear as buttons 1-14 due to 1-based indexing
+    for (int i = 0; i <= 13; i++) {
       Serial.print(currentButtonStates[i] ? "1" : "0");
     }
     Serial.println();

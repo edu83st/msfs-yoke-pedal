@@ -88,6 +88,7 @@ Located in a control box to the right of the yoke:
 | 10     | 14  | Control Box Toggle 1 | NO   | Pin → GND |
 | 11     | 15  | Control Box Toggle 2 | NO   | Pin → GND |
 | 12     | 16  | Control Box Toggle 3 | NO   | Pin → GND |
+| 13     | 1 (TXO) | Pedals - Brakes  | NO   | Pin → GND (shares the pedal pot's GND wire) |
 
 **Note:** All buttons/switches use `INPUT_PULLUP` - connect one side to the pin, other side to GND.
 
@@ -279,7 +280,7 @@ JoystickX    JoystickY    JoystickZ
 - **Pro Micro Pins:**
 
   - Pins 8 and 9 are shared with A8 and A9 (cannot use for both buttons and analog)
-  - Currently used: 2, 3, 4, 5, 6, 7, 14, 15, 16 (digital), A0, A1, A2, A3, A8, A9, A10 (analog)
+  - Currently used: 1, 2, 3, 4, 5, 6, 7, 14, 15, 16 (digital), A0, A1, A2, A3, A8, A9, A10 (analog)
   - Available pins for expansion: 10, A6, A7 (3 pins remaining: 1 digital + 2 analog)
   - Total buttons/switches: 9 physical buttons (0-3, 8-12)
   - **Pin A3 (Aux1/RxAxis):** Available as full analog axis for Fuel Mixer binding in MSFS

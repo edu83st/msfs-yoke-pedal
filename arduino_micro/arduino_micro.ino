@@ -33,6 +33,7 @@ int Aux2_smooth;
 // Divides A10 range into 4 segments and maps to buttons 4-7
 const int FLAPS_PIN = A10;  // Using A10 for flaps position detection
 int flapsRawValue = 0;
+int flapsSmooth = 0;           // Smoothed flaps reading (filtered to remove noise/oscillation)
 int currentFlapsPosition = 0;  // 0=UP, 1=10%, 2=20%, 3=FULL
 int lastFlapsPosition = -1;
 
@@ -43,6 +44,7 @@ int lastFlapsPosition = -1;
 const float SMOOTHING_ALPHA = 0.15;  // Good balance for reducing noise while maintaining responsiveness
 const float SMOOTHING_ALPHA_X = 0.08;  // Increased smoothing for X axis (roll) - more stable, reduces oscillations
 const float SMOOTHING_ALPHA_Z = 0.08;  // Increased smoothing for Z axis (pedals) - more stable, reduces oscillations
+const float SMOOTHING_ALPHA_FLAPS = 0.10;  // Strong smoothing for flaps dimmer - removes oscillation before position detection
 
 // Analog axis range configuration (min, max)
 // Adjust these values based on your potentiometer readings
@@ -160,64 +162,49 @@ void readButton(int buttonIndex) {
 // Function to read flaps 4-position control
 // Uses A10 potentiometer angle to detect 4 flap positions
 // Maps positions to buttons 4-7 (MSFS shows as Buttons 5-8 due to 1-based indexing)
-// Each position has a symmetric range around its center value
+//
+// Two stages keep the output stable and "stepped":
+//   1. Exponential smoothing of the raw reading removes electrical noise/oscillation
+//      from the dimmer before any decision is made.
+//   2. Midpoint boundaries + hysteresis: a position only changes once the smoothed
+//      value crosses the boundary toward the next position by a margin. This prevents
+//      flip-flopping when the dimmer rests near a boundary.
 void readFlapsSwitch() {
   flapsRawValue = analogRead(FLAPS_PIN);
-  
-  // Position center values
-  const int FLAP_0_CENTER = 506;  // Flaps UP (0%)
-  const int FLAP_1_CENTER = 572;  // Flaps 10%
-  const int FLAP_2_CENTER = 634;  // Flaps 20%
-  const int FLAP_3_CENTER = 700;  // Flaps FULL (30-40%)
-  
-  // Threshold: symmetric range around each center value
-  // Adjust this value to change the sensitivity range for each position
-  const int FLAPS_THRESHOLD = 33;  // Range: center ± threshold/2
-  
-  // Calculate ranges for each position: center ± threshold/2
-  const int FLAP_0_MIN = FLAP_0_CENTER - FLAPS_THRESHOLD / 2;
-  const int FLAP_0_MAX = FLAP_0_CENTER + FLAPS_THRESHOLD / 2;
-  const int FLAP_1_MIN = FLAP_1_CENTER - FLAPS_THRESHOLD / 2;
-  const int FLAP_1_MAX = FLAP_1_CENTER + FLAPS_THRESHOLD / 2;
-  const int FLAP_2_MIN = FLAP_2_CENTER - FLAPS_THRESHOLD / 2;
-  const int FLAP_2_MAX = FLAP_2_CENTER + FLAPS_THRESHOLD / 2;
-  const int FLAP_3_MIN = FLAP_3_CENTER - FLAPS_THRESHOLD / 2;
-  const int FLAP_3_MAX = FLAP_3_CENTER + FLAPS_THRESHOLD / 2;
-  
-  // Determine position based on potentiometer value
-  // Each position maintains its state within its symmetric range
-  if (flapsRawValue >= FLAP_0_MIN && flapsRawValue <= FLAP_0_MAX) {
-    currentFlapsPosition = 0;  // Flaps UP (0%) - Range: 506 ± 16.5 (490-523)
-  } else if (flapsRawValue >= FLAP_1_MIN && flapsRawValue <= FLAP_1_MAX) {
-    currentFlapsPosition = 1;  // Flaps 10% - Range: 572 ± 16.5 (556-589)
-  } else if (flapsRawValue >= FLAP_2_MIN && flapsRawValue <= FLAP_2_MAX) {
-    currentFlapsPosition = 2;  // Flaps 20% - Range: 634 ± 16.5 (618-651)
-  } else if (flapsRawValue >= FLAP_3_MIN && flapsRawValue <= FLAP_3_MAX) {
-    currentFlapsPosition = 3;  // Flaps FULL (30-40%) - Range: 700 ± 16.5 (684-717)
-  } else {
-    // Outside all ranges: maintain last position or use nearest center
-    // This handles edge cases where value is between ranges
-    int diff0 = abs(flapsRawValue - FLAP_0_CENTER);
-    int diff1 = abs(flapsRawValue - FLAP_1_CENTER);
-    int diff2 = abs(flapsRawValue - FLAP_2_CENTER);
-    int diff3 = abs(flapsRawValue - FLAP_3_CENTER);
-    
-    if (diff0 <= diff1 && diff0 <= diff2 && diff0 <= diff3) {
-      currentFlapsPosition = 0;
-    } else if (diff1 <= diff2 && diff1 <= diff3) {
-      currentFlapsPosition = 1;
-    } else if (diff2 <= diff3) {
-      currentFlapsPosition = 2;
-    } else {
-      currentFlapsPosition = 3;
-    }
+
+  // Smooth the raw reading first to kill the oscillation/noise (same filter as the axes)
+  flapsSmooth = smoothValue(flapsRawValue, flapsSmooth, SMOOTHING_ALPHA_FLAPS);
+
+  // Boundaries between adjacent positions, set explicitly from measured values.
+  // A value below BOUND_01 is pos 0, between BOUND_01 and BOUND_12 is pos 1, etc.
+  // Measured positions: pos0 ~390, pos1 ~460, pos2 ~527, pos3 ~608
+  const int BOUND_01 = 425;  // midpoint between 390 (pos0) and 460 (pos1)
+  const int BOUND_12 = 493;  // midpoint between 460 (pos1) and 527 (pos2)
+  const int BOUND_23 = 567;  // midpoint between 527 (pos2) and 608 (pos3)
+  const int bounds[3] = {BOUND_01, BOUND_12, BOUND_23};
+
+  // Hysteresis margin: the smoothed value must cross a boundary by this much before
+  // the position switches. With small gaps between centers (smallest is 30) and the
+  // reading already smoothed, keep this small so transitions happen near the midpoint.
+  // Switch-up point = boundary + margin, switch-down point = boundary - margin.
+  const int FLAPS_HYSTERESIS = 3;
+
+  // Move up one position at a time while clearly past the upper boundary
+  while (currentFlapsPosition < 3 &&
+         flapsSmooth > bounds[currentFlapsPosition] + FLAPS_HYSTERESIS) {
+    currentFlapsPosition++;
   }
-  
+  // Move down one position at a time while clearly below the lower boundary
+  while (currentFlapsPosition > 0 &&
+         flapsSmooth < bounds[currentFlapsPosition - 1] - FLAPS_HYSTERESIS) {
+    currentFlapsPosition--;
+  }
+
   // Update button state tracking for flaps (always, not just on change)
   for (int i = 4; i <= 7; i++) {
     currentButtonStates[i] = (i == (4 + currentFlapsPosition)) ? 1 : 0;
   }
-  
+
   // Only update joystick if position changed
   if (currentFlapsPosition != lastFlapsPosition) {
     // Release all flaps buttons first (buttons 4-7)
@@ -248,25 +235,26 @@ void setup() {
   // Initialize smoothed values with averaged readings to avoid initial jump
   // Take multiple readings and average them for stable initial values
   const int INIT_READINGS = 10;
-  long sumX = 0, sumY = 0, sumZ = 0, sumThrottle = 0, sumAux1 = 0, sumAux2 = 0;
-  
+  long sumX = 0, sumY = 0, sumZ = 0, sumThrottle = 0, sumAux1 = 0, sumAux2 = 0, sumFlaps = 0;
+
   for (int i = 0; i < INIT_READINGS; i++) {
     sumX += analogRead(A0);
     sumY += analogRead(A1);
     sumZ += analogRead(A8);
     sumThrottle += analogRead(A2);
     sumAux1 += analogRead(A3);  // Aux1 (Fuel Mixer)
-    // Note: A10 is read in readFlapsSwitch() for flaps detection only
+    sumFlaps += analogRead(FLAPS_PIN);  // A10 (Flaps dimmer) - seed the smoothing filter
     sumAux2 += analogRead(A9);
     delay(10);  // Small delay between readings
   }
-  
+
   JoystickX_smooth = sumX / INIT_READINGS;
   JoystickY_smooth = sumY / INIT_READINGS;
   JoystickZ_smooth = sumZ / INIT_READINGS;
   Throttle_smooth = sumThrottle / INIT_READINGS;
   Aux1_smooth = sumAux1 / INIT_READINGS;
   Aux2_smooth = sumAux2 / INIT_READINGS;
+  flapsSmooth = sumFlaps / INIT_READINGS;  // Seed flaps filter to avoid initial jump
   
   // Initialize Joystick Library
   Joystick.begin();
@@ -317,7 +305,8 @@ void loop() {
     printLabelValue("Throttle:", Throttle_smooth, 12);
     printLabelValue("Aux1:", Aux1_smooth, 10);  // Aux1 value (Fuel Mixer)
     printLabelValue("Aux2:", Aux2_smooth, 10);
-    printLabelValue("Flaps:", flapsRawValue, 10);  // Flaps value (A10)
+    printLabelValue("FlapsRaw:", flapsRawValue, 13);   // Flaps raw value (A10)
+    printLabelValue("FlapsSm:", flapsSmooth, 12);       // Flaps smoothed value (used for detection)
     printLabelValue("Pos:", currentFlapsPosition, 7);
     Serial.print("Btns:");
     // Print all button states (0-3 yoke, 4-7 virtual flaps, 8-12 control box)
